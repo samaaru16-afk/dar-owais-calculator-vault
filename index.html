@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dar Owais Calculator</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080f20;color:white;font-family:Arial}
+header{text-align:center;color:#42b8ff;font-size:24px;font-weight:bold;padding:25px}
+.app{max-width:420px;margin:auto;padding:15px}
+.display{background:#111f38;padding:25px;text-align:right;font-size:35px;border-radius:12px;overflow-wrap:anywhere}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:18px}
+button{height:60px;border:0;border-radius:12px;background:#1b2d4b;color:white;font-size:18px;font-weight:bold;cursor:pointer}
+button:active{opacity:.7;transform:scale(.98)}
+.operator,.action,.privateBtn{background:#1266c5}
+.privateBtn{grid-column:span 2}
+#space{display:none;position:fixed;inset:0;z-index:10;background:#080f20;overflow-y:auto;padding:20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h2{color:#42b8ff}
+.close{background:#8c2929;width:48px;height:45px}
+.panel{display:none}
+input{width:100%;padding:14px;border-radius:9px;border:0;margin:10px 0;background:#1b2d4b;color:white;font-size:16px}
+.action{width:100%;margin-top:10px;font-size:15px}
+.message{padding:12px;border-radius:9px;margin-top:12px;display:none;overflow-wrap:anywhere}
+.error{background:#562323;color:#ffaaaa}
+.success{background:#123e68;color:#c4e8ff}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+.tile{height:140px;background:#111f38;border:1px solid #24558a;border-radius:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:17px}
+.tile span{font-size:35px}
+.tile:active{background:#183d68}
+.section{background:#111f38;padding:15px;border-radius:14px;margin-top:15px}
+.section h3{color:#42b8ff;margin-top:0}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.fileCard{background:#111f38;border-radius:12px;padding:10px;min-width:0}
+.preview,.fileIcon{height:125px;width:100%;object-fit:cover;border-radius:8px;background:#1b2d4b}
+.fileIcon{display:flex;align-items:center;justify-content:center;font-size:48px}
+.fileName{font-size:13px;overflow-wrap:anywhere;margin:10px 0}
+.fileButtons{display:flex;gap:6px}
+.fileButtons button{height:40px;font-size:12px;flex:1}
+.restore{background:#1266c5}
+.delete{background:#8c2929}
+.empty{text-align:center;color:#9bb5d3;padding:30px 5px;grid-column:1/-1}
+.back{background:#1b2d4b;width:100%;margin-top:15px}
+@media(min-width:600px){.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>DAR OWAIS</header>
+
+<div class="app">
+<div class="display" id="display">0</div>
+<div class="keys">
+<button onclick="clearCalc()">AC</button>
+<button onclick="backspace()">⌫</button>
+<button onclick="add('%')">%</button>
+<button class="operator" onclick="add('/')">÷</button>
+<button onclick="add('7')">7</button>
+<button onclick="add('8')">8</button>
+<button onclick="add('9')">9</button>
+<button class="operator" onclick="add('*')">×</button>
+<button onclick="add('4')">4</button>
+<button onclick="add('5')">5</button>
+<button onclick="add('6')">6</button>
+<button class="operator" onclick="add('-')">−</button>
+<button onclick="add('1')">1</button>
+<button onclick="add('2')">2</button>
+<button onclick="add('3')">3</button>
+<button class="operator" onclick="add('+')">+</button>
+<button onclick="add('0')">0</button>
+<button onclick="add('.')">.</button>
+<button class="operator" onclick="calculate()">=</button>
+<button class="privateBtn" onclick="openSpace()">🔐 PRIVATE SPACE</button>
+</div>
+</div>
+
+<div id="space">
+<div class="top">
+<h2 id="pageTitle">Private Space</h2>
+<button class="close" onclick="closeSpace()">✕</button>
+</div>
+
+<div id="login">
+<p>Enter your password to continue.</p>
+<input id="password" type="password" placeholder="Enter password" autocomplete="current-password">
+<button class="action" onclick="unlock()">UNLOCK</button>
+<div id="message" class="message"></div>
+</div>
+
+<div id="menu" class="panel">
+<p>Your personal secure storage</p>
+<div class="cards">
+<button class="tile" onclick="openSection('photos')"><span>🖼️</span>Private Photos</button>
+<button class="tile" onclick="openSection('files')"><span>📁</span>Private Files</button>
+<button class="tile" onclick="openSection('pin')"><span>🔐</span>Change PIN</button>
+<button class="tile" onclick="openSection('settings')"><span>⚙️</span>Settings</button>
+</div>
+</div>
+
+<div id="photos" class="panel">
+<div class="section">
+<h3>＋ Add private photos</h3>
+<input type="file" id="photoInput" accept="image/*" multiple>
+<button class="action" onclick="protectSelected('photoInput')">ADD PHOTOS</button>
+</div>
+<div class="section">
+<h3>My private photos</h3>
+<div class="gallery" id="photoList"></div>
+</div>
+<button class="back" onclick="goMenu()">← BACK TO PRIVATE SPACE</button>
+</div>
+
+<div id="files" class="panel">
+<div class="section">
+<h3>＋ Add private files</h3>
+<input type="file" id="fileInput" multiple>
+<button class="action" onclick="protectSelected('fileInput')">ADD FILES</button>
+</div>
+<div class="section">
+<h3>My private files</h3>
+<div class="gallery" id="filesList"></div>
+</div>
+<button class="back" onclick="goMenu()">← BACK TO PRIVATE SPACE</button>
+</div>
+
+<div id="pin" class="panel">
+<div class="section">
+<h3>Change password</h3>
+<p>Verify your current password before choosing a new one.</p>
+<input id="oldPin" type="password" placeholder="Current password">
+<input id="newPin" type="password" placeholder="New password (8+ characters)">
+<input id="confirmPin" type="password" placeholder="Confirm new password">
+<button class="action" onclick="changePin()">UPDATE PASSWORD</button>
+<div id="pinMessage" class="message"></div>
+</div>
+<button class="back" onclick="goMenu()">← BACK</button>
+</div>
+
+<div id="settings" class="panel">
+<div class="section">
+<h3>Settings</h3>
+<p>Security: AES-GCM encrypted file storage</p>
+<p>Private data stays in this browser's local storage database.</p>
+<p>Remember your password. There is no password reset service.</p>
+</div>
+<button class="back" onclick="goMenu()">← BACK</button>
+</div>
+
+</div>
+
+<script>
+let expression="";
+let unlocked=false;
+let key=null;
+let db=null;
+let previewUrls=[];
+
+const display=document.getElementById("display");
+const $=id=>document.getElementById(id);
+
+function add(v){
+if(expression==="Error")expression="";
+expression+=v;
+display.textContent=expression;
+}
+function clearCalc(){expression="";display.textContent="0"}
+function backspace(){expression=expression.slice(0,-1);display.textContent=expression||"0"}
+function calculate(){
+try{
+if(!/^[0-9+\-*/%.() ]+$/.test(expression))throw Error();
+let result=Function('"use strict";return ('+expression+')')();
+if(!Number.isFinite(result))throw Error();
+expression=String(result);
+}catch(e){expression="Error"}
+display.textContent=expression;
+}
+
+function openSpace(){
+$("space").style.display="block";
+$("login").style.display="block";
+$("menu").style.display="none";
+$("pageTitle").textContent="Private Space";
+}
+function closeSpace(){
+unlocked=false;key=null;
+clearPreviews();
+$("space").style.display="none";
+$("password").value="";
+hideAllPanels();
+$("login").style.display="block";
+$("message").style.display="none";
+}
+function hideAllPanels(){
+["menu","photos","files","pin","settings"].forEach(id=>$(id).style.display="none");
+}
+function goMenu(){
+hideAllPanels();
+$("menu").style.display="block";
+$("pageTitle").textContent="Private Space";
+}
+function openSection(id){
+hideAllPanels();
+$(id).style.display="block";
+$("pageTitle").textContent={
+photos:"Private Photos",files:"Private Files",
+pin:"Change PIN",settings:"Settings"
+}[id];
+if(id==="photos")showFiles("photos");
+if(id==="files")showFiles("files");
+}
+function showMessage(id,text,type){
+let box=$(id);
+box.textContent=text;
+box.className="message "+type;
+box.style.display="block";
+}
+
+function database(){
+return new Promise((resolve,reject)=>{
+let request=indexedDB.open("DarOwaisVault",1);
+request.onupgradeneeded=()=>{
+if(!request.result.objectStoreNames.contains("files"))
+request.result.createObjectStore("files",{keyPath:"id",autoIncrement:true});
+};
+request.onsuccess=()=>resolve(request.result);
+request.onerror=()=>reject(request.error);
+});
+}
+function getRecords(){
+return new Promise((resolve,reject)=>{
+let tx=db.transaction("files","readonly");
+let req=tx.objectStore("files").getAll();
+req.onsuccess=()=>resolve(req.result);
+req.onerror=()=>reject(req.error);
+});
+}
+async function getKey(password,salt){
+let material=await crypto.subtle.importKey(
+"raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveKey"]);
+return crypto.subtle.deriveKey(
+{name:"PBKDF2",salt,iterations:300000,hash:"SHA-256"},
+material,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function makeVerifier(password,salt){
+let newKey=await getKey(password,salt);
+let iv=crypto.getRandomValues(new Uint8Array(12));
+let check=await crypto.subtle.encrypt(
+{name:"AES-GCM",iv},newKey,
+new TextEncoder().encode("DAROWAISVAULT"));
+return {key:newKey,iv:[...iv],check:[...new Uint8Array(check)]};
+}
+
+async function unlock(){
+const attemptsKey="darowais_wrong_attempts";
+const lockKey="darowais_lock_until";
+let now=Date.now();
+let lockUntil=Number(localStorage.getItem(lockKey)||0);
+
+if(lockUntil>now){
+let seconds=Math.ceil((lockUntil-now)/1000);
+showMessage("message","Private Space locked. Try again in "+Math.floor(seconds/60)+"m "+(seconds%60)+"s.","error");
+return;
+}
+if(lockUntil && lockUntil<=now){
+localStorage.removeItem(lockKey);
+localStorage.removeItem(attemptsKey);
+}
+
+let password=$("password").value;
+if(!window.crypto?.subtle){
+showMessage("message","Secure encryption is unavailable. Open using HTTPS or localhost.","error");return;
+}
+if(!password){
+showMessage("message","Enter your password.","error");return;
+}
+
+try{
+db=await database();
+let records=await getRecords();
+let record=records.find(x=>x.id===0);
+
+if(!record){
+if(password.length<8){
+showMessage("message","Create a password with at least 8 characters.","error");return;
+}
+let salt=crypto.getRandomValues(new Uint8Array(16));
+let result=await makeVerifier(password,salt);
+key=result.key;
+await new Promise((resolve,reject)=>{
+let tx=db.transaction("files","readwrite");
+tx.objectStore("files").add({id:0,salt:[...salt],iv:result.iv,check:result.check});
+tx.oncomplete=resolve;
+tx.onerror=()=>reject(tx.error);
+});
+}else{
+let candidateKey=await getKey(password,new Uint8Array(record.salt));
+try{
+await crypto.subtle.decrypt(
+{name:"AES-GCM",iv:new Uint8Array(record.iv||new Uint8Array(12))},
+candidateKey,new Uint8Array(record.check));
+key=candidateKey;
+}catch(e){
+key=null;
+let attempts=Number(localStorage.getItem(attemptsKey)||0)+1;
+if(attempts>=3){
+localStorage.setItem(lockKey,String(Date.now()+180000));
+localStorage.removeItem(attemptsKey);
+showMessage("message","Three incorrect attempts. Private Space locked for 3 minutes.","error");
+}else{
+localStorage.setItem(attemptsKey,String(attempts));
+showMessage("message","Incorrect password. Attempt "+attempts+" of 3.","error");
+}
+return;
+}
+}
+localStorage.removeItem(attemptsKey);
+localStorage.removeItem(lockKey);
+unlocked=true;
+$("login").style.display="none";
+goMenu();
+}catch(e){
+key=null;
+showMessage("message","Could not open Private Space. Please try again.","error");
+}
+}
+async function protectSelected(inputId){
+if(!unlocked)return;
+let input=$(inputId);
+let selected=Array.from(input.files);
+if(!selected.length){alert("Please select files first.");return}
+const maxFileSize=50*1024*1024;
+const maxBatchSize=100*1024*1024;
+if(selected.some(file=>file.size>maxFileSize)){
+alert("Each file must be 50 MB or smaller.");return;
+}
+if(selected.reduce((sum,file)=>sum+file.size,0)>maxBatchSize){
+alert("Please select files totaling no more than 100 MB at a time.");return;
+}
+if(!confirm("Save encrypted copies? Original files will remain untouched."))return;
+try{
+for(let file of selected){
+let iv=crypto.getRandomValues(new Uint8Array(12));
+let encrypted=await crypto.subtle.encrypt(
+{name:"AES-GCM",iv},key,await file.arrayBuffer());
+await new Promise((resolve,reject)=>{
+let tx=db.transaction("files","readwrite");
+tx.objectStore("files").add({
+name:file.name,type:file.type,iv:[...iv],
+data:[...new Uint8Array(encrypted)],created:Date.now()
+});
+tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+});
+}
+input.value="";
+alert("Encrypted copies saved successfully.");
+if(inputId==="photoInput")showFiles("photos");
+else showFiles("files");
+}catch(e){alert("Could not save the selected files.")}
+}
+
+function clearPreviews(){
+previewUrls.forEach(url=>URL.revokeObjectURL(url));
+previewUrls=[];
+}
+async function showFiles(section){
+if(!unlocked)return;
+clearPreviews();
+let list=section==="photos"?$("photoList"):$("filesList");
+list.innerHTML="";
+let records=await getRecords();
+let files=records.filter(x=>x.id!==0 && (
+section==="photos"?(x.type||"").startsWith("image/"):!(x.type||"").startsWith("image/")
+));
+if(!files.length){
+list.innerHTML='<div class="empty">Nothing here yet.<br>Add your '+(section==="photos"?"photos":"files")+' above.</div>';
+return;
+}
+for(let file of files){
+let card=document.createElement("div");
+card.className="fileCard";
+let visual;
+try{
+let decrypted=await crypto.subtle.decrypt(
+{name:"AES-GCM",iv:new Uint8Array(file.iv)},key,new Uint8Array(file.data));
+let blob=new Blob([decrypted],{type:file.type});
+let url=URL.createObjectURL(blob);
+previewUrls.push(url);
+if((file.type||"").startsWith("image/")){
+visual=document.createElement("img");
+visual.src=url;visual.className="preview";visual.alt=file.name;
+}else{
+visual=document.createElement("div");
+visual.className="fileIcon";visual.textContent="📄";
+}
+}catch(e){
+visual=document.createElement("div");
+visual.className="fileIcon";visual.textContent="🔒";
+}
+let name=document.createElement("div");
+name.className="fileName";name.textContent=file.name;
+let buttons=document.createElement("div");
+buttons.className="fileButtons";
+let restore=document.createElement("button");
+restore.className="restore";restore.textContent="RESTORE";
+restore.onclick=()=>restoreFile(file);
+let remove=document.createElement("button");
+remove.className="delete";remove.textContent="DELETE";
+remove.onclick=()=>deleteFile(file.id,section);
+buttons.append(restore,remove);
+card.append(visual,name,buttons);
+list.appendChild(card);
+}
+}
+async function restoreFile(file){
+if(!unlocked)return;
+try{
+let decrypted=await crypto.subtle.decrypt(
+{name:"AES-GCM",iv:new Uint8Array(file.iv)},key,new Uint8Array(file.data));
+let url=URL.createObjectURL(new Blob([decrypted],{type:file.type}));
+let a=document.createElement("a");
+a.href=url;a.download=file.name;a.click();
+setTimeout(()=>URL.revokeObjectURL(url),30000);
+}catch(e){alert("Unable to restore this file.")}
+}
+async function deleteFile(id,section){
+if(!confirm("Permanently delete this encrypted file?"))return;
+try{
+await new Promise((resolve,reject)=>{
+let tx=db.transaction("files","readwrite");
+tx.objectStore("files").delete(id);
+tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+});
+showFiles(section);
+}catch(e){alert("Could not delete the file.")}
+}
+
+async function changePin(){
+if(!unlocked)return;
+let oldPin=$("oldPin").value;
+let newPin=$("newPin").value;
+let confirmPin=$("confirmPin").value;
+let box="pinMessage";
+if(!oldPin||!newPin||!confirmPin){
+showMessage(box,"Fill in all three password fields.","error");return;
+}
+if(newPin.length<8){
+showMessage(box,"New password must have at least 8 characters.","error");return;
+}
+if(newPin!==confirmPin){
+showMessage(box,"New passwords do not match.","error");return;
+}
+try{
+let records=await getRecords();
+let verifier=records.find(x=>x.id===0);
+if(!verifier)throw new Error("Password verifier missing");
+
+let oldKey=await getKey(oldPin,new Uint8Array(verifier.salt));
+try{
+await crypto.subtle.decrypt(
+{name:"AES-GCM",iv:new Uint8Array(verifier.iv||new Uint8Array(12))},
+oldKey,new Uint8Array(verifier.check));
+}catch(e){
+showMessage(box,"Current password is incorrect.","error");return;
+}
+
+let salt=crypto.getRandomValues(new Uint8Array(16));
+let newKey=await getKey(newPin,salt);
+let updates=[];
+
+for(let file of records.filter(x=>x.id!==0)){
+let plain=await crypto.subtle.decrypt(
+{name:"AES-GCM",iv:new Uint8Array(file.iv)},
+oldKey,new Uint8Array(file.data));
+let iv=crypto.getRandomValues(new Uint8Array(12));
+let encrypted=await crypto.subtle.encrypt(
+{name:"AES-GCM",iv},newKey,plain);
+updates.push({...file,iv:[...iv],data:[...new Uint8Array(encrypted)]});
+}
+
+let result=await makeVerifier(newPin,salt);
+
+await new Promise((resolve,reject)=>{
+let tx=db.transaction("files","readwrite");
+let store=tx.objectStore("files");
+store.put({id:0,salt:[...salt],iv:result.iv,check:result.check});
+updates.forEach(file=>store.put(file));
+tx.oncomplete=resolve;
+tx.onerror=()=>reject(tx.error);
+tx.onabort=()=>reject(tx.error||new Error("Transaction aborted"));
+});
+
+key=newKey;
+$("oldPin").value="";
+$("newPin").value="";
+$("confirmPin").value="";
+showMessage(box,"Password changed successfully. Your encrypted files were re-encrypted.","success");
+}catch(e){
+showMessage(box,"Password change failed. Please keep using your old password and contact support before retrying.","error");
+}
+}
+</script>
+</body>
+</html>
